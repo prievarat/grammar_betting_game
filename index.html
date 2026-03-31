@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar High Stakes - Competition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: { 300: '#F9C97A', 500: '#F4A329', 700: '#B45309' },
+                        secondary: { 300: '#7EDAD6', 500: '#2BB6B4', 700: '#0F766E' },
+                        surface: { DEFAULT: '#FFFFFF', alt: '#F5F7FA' },
+                        brandBg: '#FFF7F2',
+                        border: '#E6E9EF',
+                        success: '#2F9E44',
+                        error: '#D92D20'
+                    },
+                    borderRadius: {
+                        'xl': '16px',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: theme('colors.brandBg');
+            color: theme('colors.gray.800');
+        }
+        
+        .vibe-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-btn[data-selected="true"] {
+            border-color: theme('colors.secondary.500');
+            background-color: theme('colors.secondary.500');
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(43, 182, 180, 0.3);
+        }
+        
+        /* Custom range slider styling - Fixed Visibility */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            background: theme('colors.primary.500');
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            border: 2px solid white;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 10px;
+            cursor: pointer;
+            background: theme('colors.gray.300'); /* Highly visible track */
+            border-radius: 9999px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 antialiased">
+
+    <div id="landing-page" class="w-full max-w-2xl mx-auto bg-surface p-10 rounded-2xl shadow-xl border border-border text-center">
+        <div class="w-20 h-20 bg-primary-500 rounded-2xl mx-auto flex items-center justify-center mb-6 shadow-lg rotate-3">
+            <i data-lucide="graduation-cap" class="w-12 h-12 text-white -rotate-3"></i>
+        </div>
+        <h1 class="font-heading font-black text-4xl mb-4 text-gray-900">Grammar High Stakes</h1>
+        <p class="text-lg text-gray-600 mb-8 leading-relaxed">
+            Welcome to the competition. You will have exactly <strong>30 minutes</strong> to complete the grammar challenges. 
+            For each question, you will wager between 10 and 100 points. Get it right, you win the points. Get it wrong, you lose them.
+        </p>
+        <div class="bg-surface-alt p-4 rounded-xl mb-8 inline-block text-left text-sm text-gray-700">
+            <ul class="list-disc pl-5 space-y-2">
+                <li>Option <strong>A</strong>: Only Sentence A is correct.</li>
+                <li>Option <strong>B</strong>: Only Sentence B is correct.</li>
+                <li>Option <strong>C</strong>: Both sentences are correct.</li>
+                <li>Option <strong>D</strong>: Neither sentence is correct.</li>
+            </ul>
+        </div>
+        <button onclick="startGame()" class="w-full sm:w-auto bg-primary-500 hover:bg-primary-700 text-white font-heading font-bold text-xl py-4 px-12 rounded-xl vibe-transition shadow-lg hover:shadow-xl hover:-translate-y-1">
+            Start Competition
+        </button>
+    </div>
+
+    <div id="game-app" class="w-full max-w-4xl mx-auto hidden">
+        
+        <header class="flex flex-wrap justify-between items-center mb-8 bg-surface p-4 rounded-xl shadow-sm border border-border vibe-transition gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-primary-500 text-white p-2 rounded-lg shadow-sm">
+                    <i data-lucide="coins" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500 font-semibold uppercase tracking-wider">Bank Balance</p>
+                    <p class="font-heading font-bold text-2xl text-gray-900"><span id="ui-bank">0</span> pts</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 bg-surface-alt px-4 py-2 rounded-lg border border-border">
+                <i data-lucide="clock" class="w-5 h-5 text-gray-500"></i>
+                <span id="ui-timer" class="font-heading font-bold text-2xl text-gray-800 tracking-widest">00:00</span>
+            </div>
+
+            <div class="text-right">
+                <p class="text-sm text-gray-500 font-semibold uppercase tracking-wider">Round</p>
+                <p class="font-heading font-bold text-xl text-secondary-700"><span id="ui-round">1</span> / 30</p>
+            </div>
+        </header>
+
+        <main id="play-area" class="vibe-transition">
+            
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="bg-surface p-6 rounded-xl shadow-sm border-2 border-transparent hover:border-border vibe-transition flex flex-col justify-center min-h-[140px]">
+                    <span class="text-primary-500 font-bold mb-2 inline-block">Sentence A</span>
+                    <p id="ui-sentence-a" class="text-lg font-medium leading-relaxed"></p>
+                </div>
+                <div class="bg-surface p-6 rounded-xl shadow-sm border-2 border-transparent hover:border-border vibe-transition flex flex-col justify-center min-h-[140px]">
+                    <span class="text-secondary-500 font-bold mb-2 inline-block">Sentence B</span>
+                    <p id="ui-sentence-b" class="text-lg font-medium leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="bg-surface p-6 rounded-xl shadow-sm border border-border mb-8">
+                <h2 class="font-heading text-xl font-bold mb-4 text-center">Which sentence is grammatically correct?</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <button onclick="selectOption('A')" id="btn-opt-A" class="option-btn border-2 border-border text-gray-700 font-semibold py-3 px-4 rounded-xl vibe-transition hover:bg-surface-alt">Only A</button>
+                    <button onclick="selectOption('B')" id="btn-opt-B" class="option-btn border-2 border-border text-gray-700 font-semibold py-3 px-4 rounded-xl vibe-transition hover:bg-surface-alt">Only B</button>
+                    <button onclick="selectOption('C')" id="btn-opt-C" class="option-btn border-2 border-border text-gray-700 font-semibold py-3 px-4 rounded-xl vibe-transition hover:bg-surface-alt">Both (C)</button>
+                    <button onclick="selectOption('D')" id="btn-opt-D" class="option-btn border-2 border-border text-gray-700 font-semibold py-3 px-4 rounded-xl vibe-transition hover:bg-surface-alt">Neither (D)</button>
+                </div>
+            </div>
+
+            <div class="bg-surface p-6 rounded-xl shadow-sm border border-border flex flex-col md:flex-row items-center gap-8">
+                <div class="flex-1 w-full">
+                    <div class="flex justify-between mb-3">
+                        <label class="font-heading font-bold text-gray-700 flex items-center gap-2">
+                            <i data-lucide="target" class="w-5 h-5"></i> Place your bet:
+                        </label>
+                        <span class="font-bold text-primary-500 text-xl"><span id="ui-bet-display">50</span> pts</span>
+                    </div>
+                    
+                    <input type="range" id="bet-slider" min="10" max="100" step="10" value="50" oninput="updateBet(this.value)">
+                    
+                    <div class="flex justify-between mt-4">
+                        <button onclick="setBetValue(10)" class="text-sm font-semibold text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-4 py-1.5 rounded-full vibe-transition">Min (10)</button>
+                        <button onclick="setBetValue(50)" class="text-sm font-semibold text-secondary-700 hover:text-secondary-900 bg-secondary-300/30 hover:bg-secondary-300/50 px-4 py-1.5 rounded-full vibe-transition">Mid (50)</button>
+                        <button onclick="setBetValue(100)" class="text-sm font-semibold text-primary-700 hover:text-primary-900 bg-primary-300/30 hover:bg-primary-300/50 px-4 py-1.5 rounded-full vibe-transition">Max (100)</button>
+                    </div>
+                </div>
+                
+                <button id="submit-btn" onclick="lockBet()" disabled class="w-full md:w-auto bg-gray-300 text-gray-500 font-heading font-bold text-xl py-4 px-10 rounded-xl vibe-transition cursor-not-allowed disabled:opacity-70 flex items-center justify-center gap-2 h-full">
+                    <i data-lucide="lock"></i> Lock In
+                </button>
+            </div>
+        </main>
+
+        <div id="result-modal" class="hidden fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 vibe-transition opacity-0">
+            <div class="bg-surface max-w-md w-full rounded-2xl shadow-2xl p-8 text-center transform scale-95 vibe-transition" id="result-card">
+                <div id="result-icon-container" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4">
+                    <i id="result-icon" data-lucide="check-circle" class="w-10 h-10 text-white"></i>
+                </div>
+                <h2 id="result-title" class="font-heading font-bold text-3xl mb-2">Correct!</h2>
+                <p id="result-message" class="text-gray-600 mb-6 text-lg">The correct answer was <strong id="result-correct-letter" class="text-gray-900 text-xl"></strong>.</p>
+                <div class="bg-surface-alt p-4 rounded-xl mb-6 inline-block w-full max-w-[200px]">
+                    <p class="text-sm text-gray-500 font-semibold mb-1">Impact on Bank</p>
+                    <p id="result-points" class="font-heading font-black text-3xl"></p>
+                </div>
+                <button onclick="nextRound()" class="w-full bg-primary-500 hover:bg-primary-700 text-white font-heading font-bold text-lg py-4 px-8 rounded-xl vibe-transition flex items-center justify-center gap-2">
+                    Continue <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="end-screen" class="hidden text-center bg-surface p-12 rounded-2xl shadow-xl border border-border mt-10 w-full max-w-2xl mx-auto">
+            <i data-lucide="flag" class="w-24 h-24 text-secondary-500 mx-auto mb-6"></i>
+            <h1 class="font-heading font-black text-4xl mb-4 text-gray-900">Competition Finished!</h1>
+            
+            <div class="bg-surface-alt p-8 rounded-2xl border border-border my-8">
+                <p class="text-lg text-gray-500 font-semibold uppercase tracking-wider mb-2">Final Team Score</p>
+                <div class="text-7xl font-black text-primary-500"><span id="final-score">0</span> pts</div>
+            </div>
+
+            <p class="text-xl text-gray-700 font-medium mb-8">This was a tough assignment, but you powered through bravely!</p>
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Database
+        let db = [
+            { a: "She must be in love, mustn’t she?", b: "She must be in love, can’t she?", solution: "A" },
+            { a: "And then, on top of so bad news, came another message.", b: "And then, on top of such a bad news, came another message.", solution: "D" },
+            { a: "He tasted the meal and it was not nearly so bad as he had first supposed.", b: "He tasted the meal and it was not nearly as bad as he had first supposed.", solution: "C" },
+            { a: "I have been living in this house since 4 years.", b: "I have been living in teis house since 4 years ago.", solution: "B" },
+            { a: "Even though we specifically asked, they never told us any of the side effects.", b: "Even so we specifically asked, they never told us any of the side effects.", solution: "A" },
+            { a: "People aren’t perfect and nor I am.", b: "People aren’t perfect and nor am I.", solution: "B" },
+            { a: "This is the forth picture that I took of the castle.", b: "This is the forthy picture that I have taken of the castle.", solution: "B" },
+            { a: "He has lived here ever since his brither gor married.", b: "He was living here for 4 years in the 90s.", solution: "C" },
+            { a: "He was told a story.", b: "A story was told him.", solution: "A" },
+            { a: "The victim was killed by a knife.", b: "The victim was killed with a knife.", solution: "B" },
+            { a: "I won’t let him do what he wants.", b: "She was let go when she finished the test.", solution: "C" },
+            { a: "She made me to wait for an hour.", b: "I was made waiting for well over an hour.", solution: "D" },
+            { a: "On being told the truth, he fainted.", b: "Having been dismissed, he decided to find a new job.", solution: "C" },
+            { a: "He was suggested to care less about other people’s problems.", b: "You are not permitted to drink alcohol in the U.S.A. if you are under 21.", solution: "B" },
+            { a: "After the accident, nobody was seen nearby.", b: "After the accident, nobody was to be seen nearby.", solution: "C" },
+            { a: "Do you think we will be served dinner soon?", b: "Do you think dinner will be served us soon?", solution: "A" },
+            { a: "This year, on holiday, we decided to stay at a camping.", b: "All the news that I’ve heard on television this morning were bad again.", solution: "D" },
+            { a: "Have they bought the new equipment yet?", b: "Have they bought the new equipments yet?", solution: "A" },
+            { a: "How many luggage have you got to check in?", b: "How much luggage have you got to check in?", solution: "B" },
+            { a: "If she has time, she can visit us.", b: "If I had worked hard at school, I would be a doctor now.", solution: "C" },
+            { a: "Did you make her to talk about her plans with me?", b: "We had somebody joking with us for some days. When we picked up the phone, nobody answered.", solution: "B" },
+            { a: "It will take for me an hour to finish.", b: "I took a taxi not to miss the beginning of the performance.", solution: "D" },
+            { a: "They wonder which the biggest sports trophy is.", b: "He didn’t know what should he do with his time.", solution: "A" },
+            { a: "He could not lose but nor couldn’t he win.", b: "Your score may go up, but so will everyone else’s.", solution: "B" },
+            { a: "No sooner had the proposal been passed than it was changed.", b: "No sooner had the proposal been passed when it was changed.", solution: "A" },
+            { a: "Only when he was safely inside the car he looked round.", b: "Only when he was safely inside the car did he look round.", solution: "B" },
+            { a: "By the time you come back, we will have finished the project.", b: "By the time you Will come back, we will have finished the project.", solution: "A" },
+            { a: "The concert was cancelled since the lead singer was ill.", b: "The concert was cancelled for the lead singer was ill.", solution: "C" },
+            { a: "There is a plenty of mysticism in the painting.", b: "There is a lot of mysticism in the painting.", solution: "B" },
+            { a: "We need to talk things over.", b: "We need talking things over.", solution: "A" }
+        ];
+
+        // Fisher-Yates Shuffle for randomization
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Game State
+        let currentIdx = 0;
+        let bank = 0; // Starts at 0
+        let selected = null;
+        let currentBet = 50;
+        let isGameOver = false;
+
+        // Timer State
+        let timerInterval;
+        let timeElapsed = 0; // in seconds
+        const MAX_TIME = 30 * 60; // 30 minutes
+
+        // UI Elements
+        const uiBank = document.getElementById('ui-bank');
+        const uiRound = document.getElementById('ui-round');
+        const uiTimer = document.getElementById('ui-timer');
+        const uiSentA = document.getElementById('ui-sentence-a');
+        const uiSentB = document.getElementById('ui-sentence-b');
+        const slider = document.getElementById('bet-slider');
+        const uiBetDisplay = document.getElementById('ui-bet-display');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function startGame() {
+            // Hide landing, show game
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('game-app').classList.remove('hidden');
+            
+            // Randomize questions ONCE at the start
+            shuffleArray(db);
+            
+            // Start the 30-min timer
+            startTimer();
+            
+            // Load first question
+            initRound();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeElapsed++;
+                
+                // Format MM:SS
+                let m = Math.floor(timeElapsed / 60).toString().padStart(2, '0');
+                let s = (timeElapsed % 60).toString().padStart(2, '0');
+                uiTimer.innerText = `${m}:${s}`;
+                
+                // End game exactly at 30 mins
+                if (timeElapsed >= MAX_TIME) {
+                    clearInterval(timerInterval);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function initRound() {
+            if(isGameOver) return;
+            if(currentIdx >= db.length) {
+                endGame();
+                return;
+            }
+
+            // Reset selection state
+            selected = null;
+            document.querySelectorAll('.option-btn').forEach(btn => btn.setAttribute('data-selected', 'false'));
+            
+            // Reset bet to slider's current position to be safe
+            updateBet(slider.value);
+
+            // Populate UI
+            uiRound.innerText = currentIdx + 1;
+            uiBank.innerText = bank;
+            
+            // Set colors dynamically based on bank balance
+            if (bank < 0) {
+                uiBank.className = "font-heading font-bold text-2xl text-error";
+            } else {
+                uiBank.className = "font-heading font-bold text-2xl text-gray-900";
+            }
+
+            uiSentA.innerText = db[currentIdx].a;
+            uiSentB.innerText = db[currentIdx].b;
+
+            validateSubmit();
+        }
+
+        function selectOption(opt) {
+            selected = opt;
+            document.querySelectorAll('.option-btn').forEach(btn => btn.setAttribute('data-selected', 'false'));
+            document.getElementById(`btn-opt-${opt}`).setAttribute('data-selected', 'true');
+            validateSubmit();
+        }
+
+        function updateBet(val) {
+            currentBet = parseInt(val);
+            uiBetDisplay.innerText = currentBet;
+        }
+
+        function setBetValue(val) {
+            slider.value = val;
+            updateBet(val);
+        }
+
+        function validateSubmit() {
+            if (selected) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                submitBtn.classList.add('bg-primary-500', 'text-white', 'hover:bg-primary-700', 'hover:-translate-y-1', 'shadow-lg');
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                submitBtn.classList.remove('bg-primary-500', 'text-white', 'hover:bg-primary-700', 'hover:-translate-y-1', 'shadow-lg');
+            }
+        }
+
+        function lockBet() {
+            if(isGameOver) return;
+
+            const currentQ = db[currentIdx];
+            const isCorrect = (selected === currentQ.solution);
+            
+            const modal = document.getElementById('result-modal');
+            const card = document.getElementById('result-card');
+            const iconContainer = document.getElementById('result-icon-container');
+            const icon = document.getElementById('result-icon');
+            const title = document.getElementById('result-title');
+            const msgCorrect = document.getElementById('result-correct-letter');
+            const pointsDisplay = document.getElementById('result-points');
+
+            msgCorrect.innerText = currentQ.solution;
+
+            if (isCorrect) {
+                bank += currentBet;
+                title.innerText = "Excellent!";
+                title.className = "font-heading font-bold text-3xl mb-2 text-success";
+                iconContainer.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4 bg-success";
+                icon.setAttribute('data-lucide', 'check');
+                pointsDisplay.innerText = `+${currentBet}`;
+                pointsDisplay.className = "font-heading font-black text-4xl text-success";
+            } else {
+                bank -= currentBet;
+                title.innerText = "Not Quite...";
+                title.className = "font-heading font-bold text-3xl mb-2 text-error";
+                iconContainer.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4 bg-error";
+                icon.setAttribute('data-lucide', 'x');
+                pointsDisplay.innerText = `-${currentBet}`;
+                pointsDisplay.className = "font-heading font-black text-4xl text-error";
+            }
+
+            lucide.createIcons();
+
+            // Animate Modal In
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                card.classList.remove('scale-95');
+                card.classList.add('scale-100');
+            }, 50);
+        }
+
+        function nextRound() {
+            const modal = document.getElementById('result-modal');
+            const card = document.getElementById('result-card');
+            
+            // Animate Modal Out
+            modal.classList.add('opacity-0');
+            card.classList.remove('scale-100');
+            card.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                currentIdx++;
+                initRound();
+            }, 300);
+        }
+
+        function endGame() {
+            isGameOver = true;
+            clearInterval(timerInterval); // Stop timer
+            
+            // Hide game elements, ensure modal is closed if it was open when time ran out
+            document.querySelector('header').style.display = 'none';
+            document.getElementById('play-area').style.display = 'none';
+            document.getElementById('result-modal').classList.add('hidden');
+            
+            // Show end screen
+            document.getElementById('end-screen').classList.remove('hidden');
+            
+            const finalScoreEl = document.getElementById('final-score');
+            finalScoreEl.innerText = bank;
+            
+            if (bank < 0) {
+                finalScoreEl.classList.remove('text-primary-500');
+                finalScoreEl.classList.add('text-error');
+            }
+        }
+
+    </script>
+</body>
+</html>
